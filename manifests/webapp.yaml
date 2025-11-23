@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-drift-app
+  namespace: default
+spec:
+  replicas: 2     # <--- OJO: Definimos 2 réplicas
+  selector:
+    matchLabels:
+      app: demo-drift
+  template:
+    metadata:
+      labels:
+        app: demo-drift
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:alpine  # Imagen pública (no requiere ECR)
+        ports:
+        - containerPort: 80
+        lifecycle:
+          postStart:
+            exec:
+              command: ["/bin/sh", "-c", "echo '<h1>Controlado por GitOps</h1>' > /usr/share/nginx/html/index.html"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-drift-svc
+  namespace: default
+spec:
+  type: LoadBalancer
+  selector:
+    app: demo-drift
+  ports:
+  - port: 80
+    targetPort: 80
